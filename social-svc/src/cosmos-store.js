@@ -13,8 +13,10 @@ class SocialStore {
     this.trendCache = null
   }
 
-  async query (container, query, parameters = []) {
+  // ru is optional, { total } collects the request charge for the x-ru header
+  async query (container, query, parameters = [], ru) {
     const res = await container.items.query({ query, parameters }).fetchAll()
+    if (ru) ru.total += res.requestCharge || 0
     return res.resources
   }
 
@@ -35,26 +37,66 @@ class SocialStore {
       createdAt: new Date(this.clock()).toISOString()
     }
     await this.social.items.create(doc)
+    await this.bumpMood(doc)
     return { id: doc.id, createdAt: doc.createdAt }
   }
 
-  visibleComments (vid, limit = 50) {
+  visibleComments (vid, limit = 50, ru) {
     return this.query(this.social,
       `SELECT TOP @n c.id, c.login, c.body, c.sentiment, c.posScore, c.negScore, c.sentSource, c.phrases, c.createdAt
        FROM c WHERE c.vid = @vid AND c.type = 'comment' AND c.isSpam = false ORDER BY c.createdAt DESC`,
-      [{ name: '@vid', value: vid }, { name: '@n', value: limit }])
+      [{ name: '@vid', value: vid }, { name: '@n', value: limit }], ru)
   }
 
-  async moodRows (vid) {
+  /** Old read path: scans every visible comment on the clip to work out the mood. */
+  async moodRows (vid, ru) {
     const [rows, hidden] = await Promise.all([
       this.query(this.social,
         "SELECT c.posScore, c.negScore FROM c WHERE c.vid = @vid AND c.type = 'comment' AND c.isSpam = false",
-        [{ name: '@vid', value: vid }]),
+        [{ name: '@vid', value: vid }], ru),
       this.query(this.social,
         "SELECT VALUE COUNT(1) FROM c WHERE c.vid = @vid AND c.type = 'comment' AND c.isSpam = true",
-        [{ name: '@vid', value: vid }])
+        [{ name: '@vid', value: vid }], ru)
     ])
     return { rows, hidden: hidden[0] || 0 }
+  }
+
+  /**
+   * Running mood totals kept in one doc per clip (materialised view), so a read is
+   * one point read instead of a scan that grows with every comment.
+   */
+  async moodTotals (vid, ru) {
+    const id = `mood:${vid}`
+    try {
+      const res = await this.social.item(id, vid).read()
+      if (ru) ru.total += res.requestCharge || 0
+      if (res.resource) return { n: res.resource.n, sum: res.resource.sum, hidden: res.resource.hidden }
+    } catch (err) {
+      if (err.code !== 404) throw err
+    }
+    // first read for this clip (or older comments): build the doc from a scan once
+    const { rows, hidden } = await this.moodRows(vid, ru)
+    const scored = rows.filter(r => r.posScore != null && r.negScore != null)
+    const totals = { n: scored.length, sum: scored.reduce((s, r) => s + (Number(r.posScore) - Number(r.negScore)), 0), hidden }
+    const res = await this.social.items.upsert({ id, type: 'mood', vid, ...totals })
+    if (ru) ru.total += res.requestCharge || 0
+    return totals
+  }
+
+  /** Adds one comment to the clip's mood doc with an atomic patch. */
+  async bumpMood (doc) {
+    const ops = doc.isSpam
+      ? [{ op: 'incr', path: '/hidden', value: 1 }]
+      : (doc.posScore != null && doc.negScore != null)
+          ? [{ op: 'incr', path: '/n', value: 1 }, { op: 'incr', path: '/sum', value: Number(doc.posScore) - Number(doc.negScore) }]
+          : []
+    if (!ops.length) return
+    try {
+      await this.social.item(`mood:${doc.vid}`, doc.vid).patch(ops)
+    } catch (err) {
+      // no mood doc yet, the next read builds it from a scan that already includes this comment
+      if (err.code !== 404) throw err
+    }
   }
 
   /** Like if not liked yet, otherwise unlike. One like doc per user per clip. */

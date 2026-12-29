@@ -12,11 +12,17 @@ class MoodMeter {
     const scored = rows.filter(r => r.posScore != null && r.negScore != null)
     if (!scored.length) return { moodScore: null, label: 'no comments yet', counted: 0 }
 
-    const avg = scored.reduce((sum, r) => sum + (Number(r.posScore) - Number(r.negScore)), 0) / scored.length
+    const sum = scored.reduce((total, r) => total + (Number(r.posScore) - Number(r.negScore)), 0)
+    return MoodMeter.fromTotals({ n: scored.length, sum })
+  }
+
+  /** Same gauge from running totals: n scored comments and the sum of (pos - neg). */
+  static fromTotals ({ n, sum }) {
+    if (!n) return { moodScore: null, label: 'no comments yet', counted: 0 }
     // avg sits between -1 and 1, shift it onto the gauge
-    const moodScore = Math.round((avg + 1) * 50)
+    const moodScore = Math.round((sum / n + 1) * 50)
     const label = MOOD_LABELS.find(m => moodScore >= m.min).label
-    return { moodScore, label, counted: scored.length }
+    return { moodScore, label, counted: n }
   }
 }
 

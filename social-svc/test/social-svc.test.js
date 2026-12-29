@@ -16,6 +16,10 @@ function memoryStore () {
     async addComment (c) { rows.push({ id: rows.length + 1, createdAt: new Date(), ...c }); return rows[rows.length - 1] },
     async visibleComments (vid) { return rows.filter(r => r.vid === vid && !r.isSpam) },
     async moodRows (vid) { return { rows: rows.filter(r => r.vid === vid && !r.isSpam), hidden: rows.filter(r => r.vid === vid && r.isSpam).length } },
+    async moodTotals (vid) {
+      const mine = rows.filter(r => r.vid === vid && !r.isSpam && r.posScore != null)
+      return { n: mine.length, sum: mine.reduce((s, r) => s + r.posScore - r.negScore, 0), hidden: rows.filter(r => r.vid === vid && r.isSpam).length }
+    },
     async toggleLike (vid, login) {
       const k = `${vid}:${login}`
       likes.has(k) ? likes.delete(k) : likes.add(k)
@@ -71,6 +75,12 @@ describe('mood meter', () => {
 
   test('no scored comments gives an empty gauge', () => {
     expect(MoodMeter.from([]).moodScore).toBeNull()
+  })
+
+  test('running totals give the same gauge as the full scan', () => {
+    const rows = [{ posScore: 0.8, negScore: 0.1 }, { posScore: 0.2, negScore: 0.7 }, { posScore: 0.6, negScore: 0.3 }]
+    const sum = rows.reduce((s, r) => s + r.posScore - r.negScore, 0)
+    expect(MoodMeter.fromTotals({ n: 3, sum })).toEqual(MoodMeter.from(rows))
   })
 })
 
@@ -134,6 +144,18 @@ describe('social-svc routes', () => {
     expect(res.body.mood.moodScore).toBe(100)
   })
 
+  test('comment read sends the RU it cost and both mood modes agree', async () => {
+    const { app, store } = build()
+    await request(app).post('/api/social/videos/v1/comments')
+      .set('x-internal-key', 'k1').set('x-plateful-user', 'toufeeq-mt')
+      .send({ body: 'tasty and fresh, love it' })
+    const summary = await request(app).get('/api/social/videos/v1/comments').set('x-internal-key', 'k1')
+    expect(summary.headers['x-ru']).toBe('0')
+    expect(summary.body.ru).toBeUndefined()
+    const scan = new CommentService({ store, filter: SpamFilter.fromJSON(model), language: new LanguageClient({ mode: 'local' }), moodMode: 'scan' })
+    expect((await scan.forVideo('v1')).mood).toEqual(summary.body.mood)
+  })
+
   test('like toggles on and off', async () => {
     const { app } = build()
     const send = () => request(app).post('/api/social/videos/v1/likes').set('x-internal-key', 'k1').set('x-plateful-user', 'toufeeq-mt')
@@ -155,6 +177,42 @@ describe('cosmos store helpers', () => {
     const tags = SocialStore.countTags(['Biryani', 'biryani ', 'ok', 'street food', 'biryani'], 5)
     expect(tags[0]).toEqual({ tag: 'biryani', uses: 3 })
     expect(tags.find(t => t.tag === 'ok')).toBeUndefined()
+  })
+
+  test('mood doc is built once from a scan, then patched on each new comment', async () => {
+    const docs = new Map()
+    const patches = []
+    const nf = () => { const e = new Error('nf'); e.code = 404; return e }
+    const social = {
+      item: (id, pk) => ({
+        read: async () => { if (!docs.has(id)) throw nf(); return { resource: docs.get(id), requestCharge: 1 } },
+        patch: async ops => { if (!docs.has(id)) throw nf(); patches.push(ops) }
+      }),
+      items: {
+        create: async () => ({}),
+        upsert: async d => { docs.set(d.id, d); return { requestCharge: 10 } },
+        query: ({ query }) => ({
+          fetchAll: async () => query.includes('COUNT')
+            ? { resources: [2], requestCharge: 3 }
+            : { resources: [{ posScore: 0.9, negScore: 0.1 }, { posScore: null, negScore: null }], requestCharge: 5 }
+        })
+      }
+    }
+    const store = new SocialStore({ social, follows: {} })
+    const ru = { total: 0 }
+    expect(await store.moodTotals('v1', ru)).toEqual({ n: 1, sum: 0.8, hidden: 2 })
+    expect(ru.total).toBe(18)
+
+    // spam only bumps hidden, scored comments bump n and sum
+    await store.addComment({ vid: 'v1', login: 'a', body: 'x', isSpam: true })
+    await store.addComment({ vid: 'v1', login: 'b', body: 'y', isSpam: false, posScore: 0.7, negScore: 0.2 })
+    expect(patches[0]).toEqual([{ op: 'incr', path: '/hidden', value: 1 }])
+    expect(patches[1][0]).toEqual({ op: 'incr', path: '/n', value: 1 })
+    expect(patches[1][1].value).toBeCloseTo(0.5)
+
+    const ru2 = { total: 0 }
+    await store.moodTotals('v1', ru2)
+    expect(ru2.total).toBe(1)
   })
 
   test('toggleLike creates then deletes the like doc', async () => {

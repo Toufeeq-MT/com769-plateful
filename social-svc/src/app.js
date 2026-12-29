@@ -27,7 +27,9 @@ function createApp ({ comments, store, language, internalKey }) {
   app.use('/api/social', internalOnly(internalKey))
 
   app.get('/api/social/videos/:vid/comments', wrap(async (req, res) => {
-    res.json(await comments.forVideo(req.params.vid))
+    const { ru, ...out } = await comments.forVideo(req.params.vid)
+    res.set('x-ru', String(Math.round(ru * 100) / 100))
+    res.json(out)
   }))
 
   app.post('/api/social/videos/:vid/comments', needUser, wrap(async (req, res) => {

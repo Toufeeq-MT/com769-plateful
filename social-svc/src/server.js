@@ -22,7 +22,7 @@ const language = new LanguageClient({
 
 const db = new CosmosClient(process.env.COSMOS_CONN).database(process.env.COSMOS_DB || 'appdb')
 const store = new SocialStore({ social: db.container('social'), follows: db.container('follows') })
-const comments = new CommentService({ store, filter, language })
+const comments = new CommentService({ store, filter, language, moodMode: process.env.MOOD_MODE || 'summary' })
 
 createApp({ comments, store, language, internalKey: process.env.INTERNAL_KEY })
   .listen(PORT, () => console.log(`social-svc on ${PORT}, sentiment mode ${language.mode}`))
