@@ -15,3 +15,14 @@ Replicas come from the Azure Monitor `Replicas` metric, RU from Cosmos `TotalReq
 - Replicas per minute, burst: gateway 1,1,1,1,4,4 (cap 4). burst2: gateway 1,1,1,1,5,8,8, video-svc 1,1,1,1,3,6,6.
 - burst2, App Insights per 20 s: video-svc p95 2 to 3 ms all the way through; gateway p50 700 to 1,000 ms on one replica, 7 ms once 5 to 7 were up.
 - comments: social-svc scaled 0,1,1,2,2,2; Cosmos peaked at 18,700 RU/min (about 312 RU/s), no 429s. The 1,536 test comments were deleted afterwards.
+
+## Optimisation results (30 Dec 2026, early hours Dhaka; times UTC 29 Dec)
+
+| Run | Window (UTC) | Change | Requests | Rate | p50 | p95 | Max | Failed |
+|---|---|---|---|---|---|---|---|---|
+| burst3 | 18:28:46 to 18:30:46 | gateway 0.5 vCPU / 1 GiB (was 0.25 / 0.5), same scale rules as burst2 | 41,644 | 347/s | 122 ms | 673 ms | 4,267 ms | 0% |
+
+- burst3 replicas per minute: gateway 1,1,1,8,8; video-svc 0,0,1,6,6.
+- Comment read RU per clip (x-ru header, 10 clips, same build b7d08f8):
+  - MOOD_MODE=scan: 9.33 to 10.99 RU per read.
+  - summary doc (default): 17.76 to 19.42 RU on the first read (builds the doc once), then 4.09 to 5.16 RU per read. Mood scores identical in both modes.
