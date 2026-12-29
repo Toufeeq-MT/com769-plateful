@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plateful: street food, live reactions</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.2/css/bulma.min.css">
+  <link rel="stylesheet" href="/plateful.css">
+</head>
+<body>
+  <nav class="navbar pf-nav" aria-label="main navigation">
+    <div class="navbar-brand">
+      <a class="navbar-item pf-logo" href="/">Plate<span>ful</span></a>
+      <span class="navbar-item pf-strap">street food, live reactions</span>
+    </div>
+    <div class="navbar-end">
+      <div class="navbar-item">
+        <button id="uploadBtn" class="button pf-saffron is-hidden">Upload a clip</button>
+      </div>
+      <div class="navbar-item" id="authBox">
+        <a class="button is-light" href="/.auth/login/github?post_login_redirect_uri=/">Sign in with GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="section pf-main">
+    <div class="columns">
+      <section class="column is-7" aria-label="feed">
+        <div class="pf-feed-head">
+          <h1 class="title is-4">Fresh off the street</h1>
+          <span id="feedNote" class="tag is-light">loading</span>
+        </div>
+        <div id="feed" class="pf-feed"></div>
+      </section>
+
+      <aside class="column is-5">
+        <div class="pf-panel box">
+          <div id="trending" class="tags pf-trending"></div>
+          <h2 id="panelTitle" class="title is-5">Pick a clip to see the comments</h2>
+
+          <div class="pf-gauge-wrap">
+            <svg id="gauge" viewBox="0 0 120 70" class="pf-gauge" role="img" aria-label="mood meter">
+              <path d="M10 60 A50 50 0 0 1 110 60" class="pf-gauge-track"/>
+              <path id="gaugeFill" d="M10 60 A50 50 0 0 1 110 60" class="pf-gauge-fill"/>
+              <text id="gaugeNum" x="60" y="56" text-anchor="middle" class="pf-gauge-num">--</text>
+            </svg>
+            <p id="gaugeLabel" class="pf-gauge-label">mood meter</p>
+            <p id="spamNote" class="is-size-7 has-text-grey"></p>
+          </div>
+
+          <form id="commentForm" class="pf-comment-form is-hidden">
+            <div class="field has-addons">
+              <div class="control is-expanded">
+                <input id="commentInput" class="input" maxlength="500" placeholder="Say something about this dish" required>
+              </div>
+              <div class="control"><button class="button pf-basil" type="submit">Post</button></div>
+            </div>
+            <p id="commentMsg" class="help"></p>
+          </form>
+
+          <ul id="comments" class="pf-comments"></ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="uploadModal" class="modal">
+    <div class="modal-background"></div>
+    <div class="modal-card">
+      <header class="modal-card-head pf-modal-head">
+        <p class="modal-card-title">Upload a street-food clip</p>
+        <button class="delete" aria-label="close" data-close></button>
+      </header>
+      <form id="uploadForm">
+        <section class="modal-card-body">
+          <div class="field"><label class="label">Clip (mp4 or webm, under 60 MB)</label>
+            <input id="fileInput" class="input" type="file" accept="video/mp4,video/webm,video/quicktime" required></div>
+          <div class="field"><label class="label">Title</label>
+            <input id="titleInput" class="input" maxlength="80" required></div>
+          <div class="columns">
+            <div class="column field"><label class="label">Dish</label><input id="dishInput" class="input" maxlength="40"></div>
+            <div class="column field"><label class="label">City</label><input id="cityInput" class="input" maxlength="40"></div>
+          </div>
+          <div class="field"><label class="label">Tags (comma separated)</label><input id="tagsInput" class="input" placeholder="spicy, grill"></div>
+          <div class="field"><label class="label">Credit (Pexels creator)</label><input id="creditInput" class="input" maxlength="80"></div>
+          <progress id="uploadBar" class="progress pf-progress is-hidden" value="0" max="100"></progress>
+          <p id="uploadMsg" class="help"></p>
+        </section>
+        <footer class="modal-card-foot">
+          <button class="button pf-chilli" type="submit">Upload</button>
+          <button class="button" type="button" data-close>Cancel</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer pf-footer">
+    <p>Plateful, COM769 coursework. Clips from Pexels (credited on each clip). Seed comments from the UCI YouTube Spam Collection (CC BY 4.0).</p>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "plateful-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plateful gateway: serves the HTML, reads the signed-in user, routes /api to the internal services",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "jest --ci"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "applicationinsights": "^3.4.0",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "plateful-social-svc",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plateful social service: likes, comments and follows in Cosmos DB, spam filter, mood meter",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "jest --ci"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@azure/cosmos": "^4.2.0",
+    "applicationinsights": "^3.4.0",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  }
+}

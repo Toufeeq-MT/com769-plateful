@@ -1,0 +1,56 @@
+/* Plateful theme: chilli red, saffron, basil on white */
+:root {
+  --chilli: #B23A48;
+  --saffron: #F2A541;
+  --basil: #4F772D;
+  --ink: #22313F;
+}
+
+body { color: var(--ink); background: #fff; }
+
+.pf-nav { background: var(--chilli); }
+.pf-nav .navbar-item { color: #fff; }
+.pf-logo { font-weight: 800; font-size: 1.5rem; letter-spacing: 0.5px; }
+.pf-logo span { color: var(--saffron); }
+.pf-strap { font-size: 0.85rem; opacity: 0.85; }
+
+.pf-main { padding-top: 1.5rem; }
+.pf-feed-head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+.pf-feed-head .title { margin: 0; }
+
+.pf-feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+.pf-card { border-radius: 14px; overflow: hidden; border: 2px solid #f1f1f1; background: #fff; cursor: pointer; }
+.pf-card.is-active { border-color: var(--saffron); }
+.pf-card video { width: 100%; aspect-ratio: 9 / 16; max-height: 380px; object-fit: cover; background: #111; display: block; }
+.pf-card-body { padding: 0.6rem 0.75rem; }
+.pf-card-title { font-weight: 700; }
+.pf-chef { font-size: 0.8rem; color: #6b7785; }
+.pf-pill { display: inline-block; border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 0.75rem; margin: 0.15rem 0.2rem 0 0; background: #FDF0DC; color: #8a5a12; }
+.pf-like { border: none; background: none; cursor: pointer; font-weight: 700; color: var(--chilli); padding: 0; }
+
+.pf-panel { position: sticky; top: 1rem; border-top: 6px solid var(--basil); }
+.pf-trending .tag { background: var(--basil); color: #fff; border-radius: 999px; }
+
+.pf-gauge-wrap { text-align: center; margin: 0.5rem 0 1rem; }
+.pf-gauge { width: 220px; }
+.pf-gauge-track, .pf-gauge-fill { fill: none; stroke-width: 12; stroke-linecap: round; }
+.pf-gauge-track { stroke: #eceff1; }
+.pf-gauge-fill { stroke: var(--saffron); stroke-dasharray: 0 158; transition: stroke-dasharray 0.6s ease, stroke 0.6s ease; }
+.pf-gauge-num { font-size: 18px; font-weight: 800; fill: var(--ink); }
+.pf-gauge-label { font-weight: 700; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; }
+
+.pf-comments { max-height: 48vh; overflow-y: auto; }
+.pf-comments li { padding: 0.5rem 0; border-bottom: 1px solid #f1f1f1; }
+.pf-comments .who { font-weight: 700; font-size: 0.8rem; }
+.pf-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+.pf-dot.positive { background: var(--basil); }
+.pf-dot.negative { background: var(--chilli); }
+.pf-dot.neutral, .pf-dot.mixed { background: #b0b7bf; }
+
+.pf-chilli { background: var(--chilli); color: #fff; border: none; }
+.pf-saffron { background: var(--saffron); color: var(--ink); border: none; font-weight: 700; }
+.pf-basil { background: var(--basil); color: #fff; border: none; }
+.pf-modal-head { background: var(--chilli); }
+.pf-modal-head .modal-card-title { color: #fff; }
+.pf-progress::-webkit-progress-value { background: var(--basil); }
+.pf-footer { padding: 1.5rem; font-size: 0.8rem; text-align: center; }

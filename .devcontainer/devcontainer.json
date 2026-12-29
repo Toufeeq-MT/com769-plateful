@@ -1,0 +1,10 @@
+{
+  "name": "plateful",
+  "image": "mcr.microsoft.com/devcontainers/base:bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "postCreateCommand": "for s in gateway video-svc social-svc; do (cd $s && npm ci); done",
+  "forwardPorts": [3000]
+}
