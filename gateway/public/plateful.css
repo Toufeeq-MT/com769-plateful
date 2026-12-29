@@ -10,7 +10,7 @@ body { color: var(--ink); background: #fff; }
 
 .pf-nav { background: var(--chilli); }
 .pf-nav .navbar-item { color: #fff; }
-.pf-logo { font-weight: 800; font-size: 1.5rem; letter-spacing: 0.5px; }
+.pf-logo { display: inline-block; font-weight: 800; font-size: 1.5rem; letter-spacing: 0.5px; }
 .pf-logo span { color: var(--saffron); }
 .pf-strap { font-size: 0.85rem; opacity: 0.85; }
 
