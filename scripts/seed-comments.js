@@ -32,9 +32,11 @@ async function main () {
   for (const [i, vid] of vids.entries()) {
     const slice = rows.slice(i * PER_CLIP, (i + 1) * PER_CLIP)
     for (const row of slice) {
+      // header values must be latin1, the gateway keeps a-z0-9 only anyway
+      const author = String(row.AUTHOR || '').normalize('NFKD').replace(/[^\x20-\x7e]/g, '').trim() || 'anon'
       const res = await fetch(`${BASE_URL}/api/social/videos/${vid}/comments`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-seed-key': SEED_KEY, 'x-seed-author': row.AUTHOR || 'anon' },
+        headers: { 'content-type': 'application/json', 'x-seed-key': SEED_KEY, 'x-seed-author': author },
         body: JSON.stringify({ body: row.CONTENT })
       })
       if (!res.ok) { console.warn('failed', res.status, await res.text()); continue }

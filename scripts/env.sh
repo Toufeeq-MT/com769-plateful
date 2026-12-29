@@ -2,7 +2,7 @@
 # load with: source <(curl -s https://raw.githubusercontent.com/Toufeeq-MT/com769-plateful/main/scripts/env.sh)
 az account set --subscription "Azure for Students"
 export RG=rg-plateful LOC=italynorth APP=plateful SUFFIX=tm7q
-export ST=stplatefultm7q ENV=cae-plateful
+export ST=stplatefultm7q ENV=cae-plateful-std
 export COSMOS=toufxxq6 COSMOS_RG=toufxxqtrades COSMOS_DB=appdb
 export GH_OWNER=toufeeq-mt REPO=com769-plateful IMAGE_PREFIX=ghcr.io/toufeeq-mt/plateful
 
