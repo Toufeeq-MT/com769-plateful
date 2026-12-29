@@ -32,5 +32,5 @@ export default function () {
     tags: { name: 'comments-write' }
   })
   check(write, { 'write 201': r => r.status === 201 })
-  sleep(0.5)
+  sleep(Number(__ENV.THINK || 0.5)) // THINK=3 keeps a run to roughly 2,000 writes
 }
